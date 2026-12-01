@@ -8,7 +8,7 @@ self.onmessage = async ({data}) => {
       const response = await fetch(new URL('assets/' + name, self.location.href));
       if (!response.ok) throw new Error('A local build file is unavailable.');
       return response.arrayBuffer();
-    }, progress => self.postMessage({progress}));
+    }, progress => self.postMessage({progress}), data.emerald);
     self.postMessage({output: output.buffer}, [output.buffer]);
   } catch (error) {
     self.postMessage({error: error.message});

@@ -1,3 +1,4 @@
+import {identifyEmerald, restoreRuntimePatch} from './emerald-input.mjs';
 import {resolveTextures} from './texture-ops-expanded.mjs';
 import {rebuildShortFont} from './rebuild-short-font.mjs';
 import {rebuildOutdoorBank} from './outdoor-graphics.mjs';
@@ -181,19 +182,26 @@ function sortedTextureWrites(desc,source,index,packLength) {
   return packed.sort();
 }
 
-export async function build3dsx(rom, manifest, loadPart, progress = () => {}) {
+export async function build3dsx(rom, manifest, loadPart, progress = () => {}, emerald = null) {
   if (manifest?.schema === 11) {
     const m = validateManifest(manifest);
     const base = await build3dsx(rom, m.base_build, loadPart, progress);
     progress('Applying the current game update...');
     const descriptor = m.parts['runtime-update.bps.gz'];
-    const compressed = await loadPart('runtime-update.bps.gz');
-    if (compressed.byteLength !== descriptor.size || await sha256(compressed) !== descriptor.sha256) {
-      throw Error('Runtime update input verification failed.');
+    let bytes;
+    if (emerald) {
+      const source = new Uint8Array(emerald);
+      await identifyEmerald(source);
+      bytes = await restoreRuntimePatch(source, m.emerald_input, descriptor.decoded_size, loadPart, inflate, sha256);
+    } else {
+      const compressed = await loadPart('runtime-update.bps.gz');
+      if (compressed.byteLength !== descriptor.size || await sha256(compressed) !== descriptor.sha256) {
+        throw Error('Runtime update input verification failed.');
+      }
+      bytes = new Uint8Array(descriptor.decoded_size);
+      let at = 0;
+      await inflate(compressed, bytes.length, block => { bytes.set(block, at); at += block.length; });
     }
-    const bytes = new Uint8Array(descriptor.decoded_size);
-    let at = 0;
-    await inflate(compressed, bytes.length, block => { bytes.set(block, at); at += block.length; });
     if (await sha256(bytes) !== m.runtime_patch_sha256) throw Error('Runtime patch verification failed.');
     if (typeof globalThis.BPS !== 'function' || typeof globalThis.BinFile !== 'function') {
       throw Error('The BPS runtime is unavailable. Reload the patcher.');

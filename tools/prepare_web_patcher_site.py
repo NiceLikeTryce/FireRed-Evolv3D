@@ -1,4 +1,6 @@
 """Prepare a fresh Pages artifact from source and verified release payloads."""
+from emerald_runtime_recipe import prepare_emerald_recipe
+
 import argparse
 import hashlib
 import json
@@ -192,6 +194,7 @@ def assemble_site(manifest, payloads, destination):
             part = entries[entry['asset']]
             if (entry.get('size'), entry.get('sha256')) != (part['size'], part['sha256']):
                 raise ValueError('Native service patch hash differs.')
+    prepare_emerald_recipe(manifest, destination / 'assets')
     (destination / 'release.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
     if manifest['distribution_scope'] == 'public-patch-data':
         index = destination / 'index.html'
