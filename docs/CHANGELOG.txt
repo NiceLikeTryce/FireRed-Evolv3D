@@ -2,6 +2,7 @@ FireRed Evolv3D v0.2.46
 CURRENT VERSION: v0.2.46
 
 LATEST CHANGES
+- Put returning features and save transfer near the play instructions.
 - Browser patcher: drop FireRed and Emerald together to download the verified game.
 - Shorten player instructions and highlight Pokémon, the Frontier and voxel 3D.
 - Shorten the README feature descriptions.
