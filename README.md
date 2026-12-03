@@ -20,6 +20,7 @@ Already playing? [Transfer your save between GBA and 3DS](https://niceliketryce.
 
 ![Pallet Town in voxel 3D](web-patcher/gallery/pallet-house-roof.png)
 ![A voxel battle](web-patcher/gallery/voxel-arena-hud.png)
+![The player on the left and Celebi on the right face each other on Faraway Island](images/celebi-faraway-island.png)
 
 [All features](FEATURES.txt) · [Controls](https://niceliketryce.github.io/FireRed-Evolved/guide.html) · [GBA edition](https://github.com/NiceLikeTryce/FireRed-Evolved)
 
